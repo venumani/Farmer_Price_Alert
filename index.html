@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriPulse Pro — Farmer Price Alert</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06080f;
+  --s1: #0c1018;
+  --s2: #111820;
+  --s3: #182030;
+  --border: #1c2a3a;
+  --border2: #243447;
+  --green: #16c784;
+  --green2: #0ea066;
+  --green-glow: rgba(22,199,132,0.12);
+  --red: #ea3943;
+  --red-glow: rgba(234,57,67,0.12);
+  --yellow: #f6a609;
+  --blue: #2196f3;
+  --text: #dde6f0;
+  --text2: #8a9ab0;
+  --text3: #3d5068;
+  --mono: 'DM Mono', monospace;
+  --body: 'Nunito', sans-serif;
+  --display: 'Bebas Neue', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden;}
+
+/* ── AUTH SCREEN ── */
+#authScreen {
+  min-height: 100vh;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+#authScreen::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 900px 700px at 0% 50%, rgba(22,199,132,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 500px at 100% 20%, rgba(33,150,243,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+.auth-left {
+  width: 52%;
+  background: var(--s1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 60px 70px;
+  position: relative;
+  overflow: hidden;
+}
+.auth-left::after {
+  content: '🌾';
+  position: absolute;
+  font-size: 320px;
+  opacity: 0.03;
+  bottom: -60px; right: -40px;
+  pointer-events: none;
+  line-height: 1;
+}
+.auth-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 48px; }
+.auth-logo-mark {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--green), var(--green2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 0 30px rgba(22,199,132,0.3);
+}
+.auth-logo-name { font-family: var(--display); font-size: 32px; letter-spacing: 2px; line-height: 1; }
+.auth-logo-name span { color: var(--green); }
+.auth-logo-sub { font-size: 11px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; font-family: var(--mono); }
+.auth-headline { font-family: var(--display); font-size: 52px; letter-spacing: 2px; line-height: 1.05; margin-bottom: 20px; }
+.auth-headline span { color: var(--green); }
+.auth-desc { font-size: 15px; color: var(--text2); line-height: 1.7; max-width: 360px; margin-bottom: 40px; }
+.auth-features { display: flex; flex-direction: column; gap: 14px; }
+.auth-feat { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text2); }
+.auth-feat-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--green-glow);
+  border: 1px solid rgba(22,199,132,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.auth-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+.auth-box {
+  width: 100%; max-width: 400px;
+  animation: fadeUp 0.5s ease both;
+}
+.auth-tabs {
+  display: flex;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 32px;
+}
+.auth-tab {
+  flex: 1; padding: 10px;
+  background: none; border: none; cursor: pointer;
+  font-family: var(--body); font-size: 14px; font-weight: 700;
+  color: var(--text3); border-radius: 7px;
+  transition: all 0.2s;
+}
+.auth-tab.on { background: var(--green); color: #000; }
+.auth-title { font-family: var(--display); font-size: 28px; letter-spacing: 1px; margin-bottom: 6px; }
+.auth-sub { font-size: 13px; color: var(--text2); margin-bottom: 28px; }
+.f-group { margin-bottom: 16px; }
+.f-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text2); margin-bottom: 7px; }
+.f-wrap { position: relative; }
+.f-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; }
+.f-input {
+  width: 100%;
+  background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 12px 14px 12px 40px;
+  font-family: var(--body); font-size: 14px; color: var(--text);
+  outline: none; transition: all 0.2s;
+}
+.f-input:focus { border-color: var(--green); background: var(--s3); box-shadow: 0 0 0 3px var(--green-glow); }
+.f-input.err { border-color: var(--red); }
+.f-err { font-size: 11px; color: var(--red); margin-top: 5px; display: none; }
+.f-err.show { display: block; }
+.f-select {
+  width: 100%;
+  background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 12px 14px 12px 40px;
+  font-family: var(--body); font-size: 14px; color: var(--text);
+  outline: none; transition: all 0.2s;
+  -webkit-appearance: none; cursor: pointer;
+}
+.f-select:focus { border-color: var(--green); background: var(--s3); box-shadow: 0 0 0 3px var(--green-glow); }
+.f-select option { background: var(--s1); }
+.btn-auth {
+  width: 100%; padding: 14px;
+  background: var(--green); border: none; cursor: pointer;
+  border-radius: 10px;
+  font-family: var(--display); font-size: 18px; letter-spacing: 1px;
+  color: #000; margin-top: 8px;
+  transition: all 0.2s;
+}
+.btn-auth:hover { background: var(--green2); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(22,199,132,0.3); }
+.auth-switch { text-align: center; font-size: 13px; color: var(--text2); margin-top: 18px; }
+.auth-switch a { color: var(--green); cursor: pointer; font-weight: 700; text-decoration: none; }
+.msg-box { padding: 10px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 16px; display: none; }
+.msg-box.err { background: var(--red-glow); border: 1px solid rgba(234,57,67,0.3); color: var(--red); display: block; }
+.msg-box.ok { background: var(--green-glow); border: 1px solid rgba(22,199,132,0.3); color: var(--green); display: block; }
+
+/* ── APP SCREEN ── */
+#appScreen { display: none; }
+.ticker-bar { background: var(--s1); border-bottom: 1px solid var(--border); overflow: hidden; height: 36px; display: flex; align-items: center; }
+.ticker-label { flex-shrink: 0; background: var(--green); color: #000; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 1.5px; padding: 0 14px; height: 100%; display: flex; align-items: center; }
+.ticker-scroll { flex: 1; overflow: hidden; }
+.ticker-track { display: flex; gap: 40px; animation: scroll 40s linear infinite; white-space: nowrap; }
+.t-item { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; flex-shrink: 0; }
+.t-name { color: var(--text); font-weight: 500; }
+.t-up { color: var(--green); } .t-dn { color: var(--red); }
+@keyframes scroll { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+
+header { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 60px; background: var(--s1); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.h-logo { display: flex; align-items: center; gap: 10px; }
+.h-logo-mark { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, var(--green), var(--green2)); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.h-logo-name { font-family: var(--display); font-size: 20px; letter-spacing: 1px; }
+.h-logo-name span { color: var(--green); }
+nav { display: flex; gap: 2px; }
+nav a { font-size: 13px; font-weight: 600; color: var(--text3); padding: 6px 14px; border-radius: 6px; text-decoration: none; cursor: pointer; transition: all 0.2s; }
+nav a:hover { color: var(--text2); background: var(--s2); }
+nav a.on { color: var(--green); background: var(--green-glow); }
+.h-right { display: flex; align-items: center; gap: 12px; }
+.farmer-pill { display: flex; align-items: center; gap: 8px; background: var(--s2); border: 1px solid var(--border2); border-radius: 20px; padding: 5px 12px 5px 5px; cursor: pointer; transition: border-color 0.2s; }
+.farmer-pill:hover { border-color: var(--green); }
+.farmer-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--green), var(--blue)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #000; flex-shrink: 0; }
+.farmer-name { font-size: 12px; font-weight: 700; }
+.farmer-phone { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+.btn-logout { background: none; border: 1px solid var(--border2); cursor: pointer; border-radius: 7px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--text3); transition: all 0.2s; }
+.btn-logout:hover { border-color: var(--red); color: var(--red); }
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot-live { background: var(--green); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+.clock { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+main { padding: 24px 28px; display: grid; gap: 20px; }
+
+.welcome-bar { background: linear-gradient(135deg, rgba(22,199,132,0.08), rgba(33,150,243,0.05)); border: 1px solid rgba(22,199,132,0.2); border-radius: 12px; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; animation: fadeUp 0.4s ease both; }
+.wb-left { display: flex; align-items: center; gap: 14px; }
+.wb-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--green), var(--blue)); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #000; flex-shrink: 0; }
+.wb-name { font-size: 16px; font-weight: 800; }
+.wb-meta { font-size: 12px; color: var(--text2); margin-top: 2px; font-family: var(--mono); }
+.wb-joined { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; transition: border-color 0.2s, transform 0.2s; cursor: default; animation: fadeUp 0.5s ease both; }
+.stat:hover { border-color: var(--border2); transform: translateY(-2px); }
+.stat-ic { font-size: 18px; margin-bottom: 8px; display: block; }
+.stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text3); margin-bottom: 5px; font-family: var(--mono); }
+.stat-val { font-family: var(--mono); font-size: 24px; font-weight: 500; line-height: 1; }
+.stat-sub { font-size: 11px; margin-top: 4px; color: var(--text3); font-family: var(--mono); }
+.stat:nth-child(1){animation-delay:.05s}.stat:nth-child(2){animation-delay:.1s}.stat:nth-child(3){animation-delay:.15s}.stat:nth-child(4){animation-delay:.2s}
+
+.grid-main { display: grid; grid-template-columns: 1fr 340px; gap: 18px; }
+.card { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; animation: fadeUp 0.5s ease 0.25s both; }
+.card-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.card-title { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+.tabs { display: flex; gap: 3px; }
+.tab { background: none; border: 1px solid var(--border); cursor: pointer; font-family: var(--mono); font-size: 10px; color: var(--text3); padding: 3px 9px; border-radius: 4px; transition: all 0.15s; }
+.tab:hover { color: var(--text2); }
+.tab.on { background: var(--green); border-color: var(--green); color: #000; font-weight: 500; }
+
+table { width: 100%; border-collapse: collapse; }
+thead tr { border-bottom: 1px solid var(--border); }
+th { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); padding: 9px 20px; text-align: left; font-weight: 400; }
+th:not(:first-child) { text-align: right; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; cursor: pointer; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--s2); }
+td { padding: 12px 20px; font-size: 13px; }
+td:not(:first-child) { text-align: right; font-family: var(--mono); font-size: 12px; }
+.cn { font-weight: 700; font-size: 13px; }
+.cs { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 3px; font-family: var(--mono); font-size: 10px; font-weight: 500; }
+.b-up { background: rgba(22,199,132,0.12); color: var(--green); }
+.b-dn { background: rgba(234,57,67,0.12); color: var(--red); }
+.b-fl { background: rgba(61,80,104,0.2); color: var(--text3); }
+.bell-btn { background: none; border: 1px solid var(--border); cursor: pointer; border-radius: 5px; padding: 3px 7px; color: var(--text3); font-size: 12px; transition: all 0.15s; }
+.bell-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+.bell-btn.on { border-color: var(--yellow); color: var(--yellow); background: rgba(246,166,9,0.1); }
+.upd-badge { font-family: var(--mono); font-size: 9px; color: var(--text3); background: var(--s2); border: 1px solid var(--border); border-radius: 3px; padding: 2px 6px; }
+
+.right { display: flex; flex-direction: column; gap: 14px; }
+.chart-card { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; animation: fadeUp 0.5s ease 0.3s both; }
+.chart-crops { display: flex; gap: 5px; padding: 10px 16px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.cc-btn { background: none; border: 1px solid var(--border); cursor: pointer; font-family: var(--mono); font-size: 10px; color: var(--text3); padding: 3px 8px; border-radius: 4px; white-space: nowrap; transition: all 0.15s; flex-shrink: 0; }
+.cc-btn.on { border-color: var(--green); color: var(--green); background: var(--green-glow); }
+.chart-period { display: flex; gap: 3px; }
+.cp-btn { background: none; border: none; cursor: pointer; font-family: var(--mono); font-size: 10px; color: var(--text3); padding: 3px 7px; border-radius: 3px; transition: all 0.15s; }
+.cp-btn.on { color: var(--green); background: var(--green-glow); }
+.chart-body { padding: 14px 16px 16px; }
+.chart-info { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+.chart-price { font-family: var(--mono); font-size: 20px; font-weight: 500; }
+.chart-chg { font-family: var(--mono); font-size: 11px; margin-top: 2px; }
+
+.alert-card { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; animation: fadeUp 0.5s ease 0.35s both; }
+.a-form { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.f-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.fs { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; font-family: var(--mono); font-size: 11px; color: var(--text); width: 100%; outline: none; transition: border-color 0.15s; -webkit-appearance: none; }
+.fs:focus { border-color: var(--green); }
+.fs option { background: var(--s1); }
+.fi { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; font-family: var(--mono); font-size: 11px; color: var(--text); width: 100%; outline: none; transition: border-color 0.15s; }
+.fi:focus { border-color: var(--green); }
+.btn-add-a { width: 100%; padding: 8px; background: var(--green); border: none; cursor: pointer; border-radius: 7px; font-family: var(--display); font-size: 14px; letter-spacing: 0.5px; color: #000; transition: background 0.15s; }
+.btn-add-a:hover { background: var(--green2); }
+.a-list { max-height: 170px; overflow-y: auto; }
+.a-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; border-bottom: 1px solid var(--border); animation: fadeUp 0.2s ease both; }
+.a-item:last-child { border-bottom: none; }
+.a-left { display: flex; gap: 9px; align-items: center; }
+.a-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); flex-shrink: 0; }
+.a-crop { font-size: 12px; font-weight: 700; }
+.a-cond { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 1px; }
+.a-del { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 18px; padding: 2px 6px; border-radius: 4px; line-height: 1; transition: all 0.15s; }
+.a-del:hover { color: var(--red); background: var(--red-glow); }
+.empty-msg { padding: 16px; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+.region-card { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; animation: fadeUp 0.5s ease 0.4s both; grid-column: 1/-1; }
+.region-body { padding: 16px 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.r-item { background: var(--s2); border: 1px solid var(--border); border-radius: 9px; padding: 12px; transition: border-color 0.2s, transform 0.2s; cursor: default; }
+.r-item:hover { border-color: var(--blue); transform: translateY(-2px); }
+.r-name { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 6px; font-family: var(--mono); }
+.r-price { font-family: var(--mono); font-size: 16px; font-weight: 500; }
+.r-chg { font-family: var(--mono); font-size: 10px; margin-top: 3px; }
+.r-bar-wrap { margin-top: 7px; background: var(--border); border-radius: 2px; height: 3px; overflow: hidden; }
+.r-bar { height: 3px; border-radius: 2px; background: var(--blue); transition: width 0.8s ease; }
+
+.toast-wrap { position: fixed; top: 72px; right: 18px; z-index: 2000; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
+.toast { background: var(--s2); border-radius: 9px; padding: 10px 14px; display: flex; align-items: center; gap: 9px; font-size: 12px; min-width: 230px; pointer-events: all; box-shadow: 0 8px 32px rgba(0,0,0,0.6); animation: toastIn 0.3s ease; border-left: 3px solid var(--green); }
+.toast.warn { border-left-color: var(--yellow); }
+.toast.err { border-left-color: var(--red); }
+.toast-close { margin-left: auto; background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; line-height: 1; }
+
+@keyframes toastIn { from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);} }
+@keyframes toastOut { from{opacity:1;}to{opacity:0;transform:translateX(16px);} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);} }
+
+@media(max-width:1000px){.grid-main{grid-template-columns:1fr;}.right{display:grid;grid-template-columns:1fr 1fr;}.region-body{grid-template-columns:repeat(3,1fr);}.auth-left{display:none;}.auth-right{width:100%;}}
+@media(max-width:660px){header{padding:0 14px;flex-wrap:wrap;height:auto;padding:10px 14px;gap:8px;}main{padding:14px;}nav{display:none;}.stats-row{grid-template-columns:repeat(2,1fr);}.right{grid-template-columns:1fr;}.region-body{grid-template-columns:repeat(2,1fr);}}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <div class="auth-left">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">🌾</div>
+      <div>
+        <div class="auth-logo-name">AGRI<span>PULSE</span></div>
+        <div class="auth-logo-sub">Farmer Price Intelligence</div>
+      </div>
+    </div>
+    <div class="auth-headline">KNOW YOUR<br><span>MARKET</span><br>EVERY DAY</div>
+    <p class="auth-desc">Real-time mandi prices, smart alerts, and regional market comparison — built for Indian farmers and traders.</p>
+    <div class="auth-features">
+      <div class="auth-feat"><div class="auth-feat-icon">📊</div>Live crop prices from 3,000+ mandis</div>
+      <div class="auth-feat"><div class="auth-feat-icon">🔔</div>Custom price alerts — never miss a spike</div>
+      <div class="auth-feat"><div class="auth-feat-icon">📈</div>90-day price history per commodity</div>
+      <div class="auth-feat"><div class="auth-feat-icon">🗺️</div>Compare markets across 8 major cities</div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <button class="auth-tab on" id="tabLogin" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginForm">
+        <div class="auth-title">Welcome Back</div>
+        <div class="auth-sub">Login with your registered phone & name</div>
+        <div class="msg-box" id="loginMsg"></div>
+        <div class="f-group">
+          <label class="f-label">Phone Number</label>
+          <div class="f-wrap">
+            <span class="f-icon">📱</span>
+            <input class="f-input" id="lPhone" type="tel" placeholder="10-digit mobile number" maxlength="10">
+          </div>
+          <div class="f-err" id="lPhoneErr">Enter a valid 10-digit phone number</div>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Full Name</label>
+          <div class="f-wrap">
+            <span class="f-icon">👤</span>
+            <input class="f-input" id="lName" type="text" placeholder="Your registered name">
+          </div>
+          <div class="f-err" id="lNameErr">Name is required</div>
+        </div>
+        <button class="btn-auth" onclick="doLogin()">LOGIN →</button>
+        <div class="auth-switch">New farmer? <a onclick="switchTab('register')">Register here</a></div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerForm" style="display:none">
+        <div class="auth-title">Join AgriPulse</div>
+        <div class="auth-sub">Create your free farmer account</div>
+        <div class="msg-box" id="regMsg"></div>
+        <div class="f-group">
+          <label class="f-label">Full Name</label>
+          <div class="f-wrap">
+            <span class="f-icon">👤</span>
+            <input class="f-input" id="rName" type="text" placeholder="Enter your full name">
+          </div>
+          <div class="f-err" id="rNameErr">Please enter your full name</div>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Phone Number</label>
+          <div class="f-wrap">
+            <span class="f-icon">📱</span>
+            <input class="f-input" id="rPhone" type="tel" placeholder="10-digit mobile number" maxlength="10">
+          </div>
+          <div class="f-err" id="rPhoneErr">Enter a valid 10-digit phone number</div>
+        </div>
+        <div class="f-group">
+          <label class="f-label">State</label>
+          <div class="f-wrap">
+            <span class="f-icon">🏛️</span>
+            <select class="f-select" id="rState">
+              <option value="">Select your state</option>
+              <option>Andhra Pradesh</option><option>Telangana</option><option>Maharashtra</option>
+              <option>Punjab</option><option>Uttar Pradesh</option><option>Rajasthan</option>
+              <option>Madhya Pradesh</option><option>Karnataka</option><option>Tamil Nadu</option>
+              <option>West Bengal</option><option>Gujarat</option><option>Bihar</option>
+              <option>Haryana</option><option>Odisha</option><option>Assam</option>
+            </select>
+          </div>
+          <div class="f-err" id="rStateErr">Please select your state</div>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Primary Crop</label>
+          <div class="f-wrap">
+            <span class="f-icon">🌱</span>
+            <select class="f-select" id="rCrop">
+              <option value="">Select primary crop</option>
+              <option>Wheat</option><option>Rice</option><option>Maize</option><option>Tomato</option>
+              <option>Onion</option><option>Potato</option><option>Chili</option><option>Chickpea</option>
+              <option>Lentil</option><option>Soybean</option><option>Turmeric</option><option>Ginger</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-auth" onclick="doRegister()">CREATE ACCOUNT →</button>
+        <div class="auth-switch">Already registered? <a onclick="switchTab('login')">Login here</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="appScreen">
+  <div class="ticker-bar">
+    <div class="ticker-label">LIVE</div>
+    <div class="ticker-scroll"><div class="ticker-track" id="ticker"></div></div>
+  </div>
+  <header>
+    <div class="h-logo">
+      <div class="h-logo-mark">🌾</div>
+      <div class="h-logo-name">Agri<span>Pulse</span></div>
+    </div>
+    <nav>
+      <a class="on">Dashboard</a><a>Markets</a><a>My Alerts</a><a>Reports</a>
+    </nav>
+    <div class="h-right">
+      <div class="dot dot-live"></div>
+      <div class="clock" id="clock"></div>
+      <div class="farmer-pill">
+        <div class="farmer-avatar" id="hAvatar"></div>
+        <div>
+          <div class="farmer-name" id="hName"></div>
+          <div class="farmer-phone" id="hPhone"></div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+  <main>
+    <div class="welcome-bar">
+      <div class="wb-left">
+        <div class="wb-avatar" id="wbAvatar"></div>
+        <div>
+          <div class="wb-name" id="wbName"></div>
+          <div class="wb-meta" id="wbMeta"></div>
+        </div>
+      </div>
+      <div class="wb-right"><div class="wb-joined" id="wbJoined"></div></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><span class="stat-ic">📦</span><div class="stat-label">Commodities</div><div class="stat-val">15</div><div class="stat-sub" style="color:var(--green)">↑ Live prices</div></div>
+      <div class="stat"><span class="stat-ic">🔔</span><div class="stat-label">My Alerts</div><div class="stat-val" id="sAlerts">0</div><div class="stat-sub" style="color:var(--yellow)" id="sTriggered">⚡ 0 triggered</div></div>
+      <div class="stat"><span class="stat-ic">📈</span><div class="stat-label">Avg Change</div><div class="stat-val" id="sAvg" style="color:var(--green)">+1.8%</div><div class="stat-sub" style="color:var(--green)">Bullish today</div></div>
+      <div class="stat"><span class="stat-ic">🏆</span><div class="stat-label">Top Gainer</div><div class="stat-val" id="sGainer" style="font-size:16px">Tomato</div><div class="stat-sub" style="color:var(--green)" id="sGainerVal">+8.4%</div></div>
+    </div>
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📊 Live Crop Prices <span class="upd-badge" id="lastUpd">--</span></div>
+          <div class="tabs">
+            <button class="tab on" onclick="setFilter('all',this)">All</button>
+            <button class="tab" onclick="setFilter('grains',this)">Grains</button>
+            <button class="tab" onclick="setFilter('vegetables',this)">Veg</button>
+            <button class="tab" onclick="setFilter('pulses',this)">Pulses</button>
+            <button class="tab" onclick="setFilter('spices',this)">Spices</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Crop</th><th>Price ₹/q</th><th>Change</th><th>7-Day</th><th>Volume</th><th>Alert</th></tr></thead>
+          <tbody id="cropTbody"></tbody>
+        </table>
+      </div>
+      <div class="right">
+        <div class="chart-card">
+          <div class="card-head" style="padding:11px 16px;">
+            <div class="card-title" style="font-size:12px;">📈 Price History</div>
+            <div class="chart-period">
+              <button class="cp-btn" onclick="setPeriod(7,this)">7D</button>
+              <button class="cp-btn on" onclick="setPeriod(30,this)">30D</button>
+              <button class="cp-btn" onclick="setPeriod(90,this)">90D</button>
+            </div>
+          </div>
+          <div class="chart-crops" id="chartCrops"></div>
+          <div class="chart-body">
+            <div class="chart-info">
+              <div><div class="chart-price" id="chartPrice">--</div><div class="chart-chg" id="chartChg"></div></div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="chartCropName"></div>
+            </div>
+            <canvas id="priceChart" height="130"></canvas>
+          </div>
+        </div>
+        <div class="alert-card">
+          <div class="card-head" style="padding:11px 16px;">
+            <div class="card-title" style="font-size:12px;">🔔 Price Alerts</div>
+            <span style="font-family:var(--mono);font-size:10px;color:var(--yellow)" id="alertBadge"></span>
+          </div>
+          <div class="a-form">
+            <div class="f-row2">
+              <select class="fs" id="aC"><option value="">Crop</option></select>
+              <select class="fs" id="aCond"><option value="above">Above ↑</option><option value="below">Below ↓</option></select>
+            </div>
+            <div class="f-row2">
+              <input class="fi" id="aP" type="number" placeholder="Target ₹">
+              <select class="fs" id="aR"><option>All Regions</option><option>Hyderabad</option><option>Pune</option><option>Delhi</option><option>Chennai</option><option>Kolkata</option><option>Mumbai</option><option>Bengaluru</option></select>
+            </div>
+            <button class="btn-add-a" onclick="addAlert()">+ SET ALERT</button>
+          </div>
+          <div class="a-list" id="aList"><div class="empty-msg">No alerts set yet.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="region-card">
+      <div class="card-head">
+        <div class="card-title">🗺️ Market Comparison by Region <span style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="regionLabel"></span></div>
+        <div class="tabs" id="regionTabs"></div>
+      </div>
+      <div class="region-body" id="regionBody"></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// STORAGE
+const S={get(k){try{return JSON.parse(localStorage.getItem('ap_'+k));}catch{return null;}},set(k,v){try{localStorage.setItem('ap_'+k,JSON.stringify(v));}catch{}},del(k){localStorage.removeItem('ap_'+k);}};
+
+// FARMER DB
+function getFarmers(){return S.get('farmers')||[];}
+function saveFarmers(f){S.set('farmers',f);}
+function findFarmer(phone,name){return getFarmers().find(f=>f.phone===phone.trim()&&f.name.toLowerCase()===name.trim().toLowerCase());}
+function registerFarmer(data){
+  const farmers=getFarmers();
+  if(farmers.find(f=>f.phone===data.phone)) return{ok:false,msg:'This phone number is already registered.'};
+  const farmer={...data,id:Date.now(),joinedAt:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),alerts:[]};
+  farmers.push(farmer); saveFarmers(farmers);
+  return{ok:true,farmer};
+}
+
+// SESSION
+let currentFarmer=S.get('session');
+let ALERTS=[];
+
+// AUTH
+function switchTab(tab){
+  document.getElementById('tabLogin').classList.toggle('on',tab==='login');
+  document.getElementById('tabRegister').classList.toggle('on',tab==='register');
+  document.getElementById('loginForm').style.display=tab==='login'?'block':'none';
+  document.getElementById('registerForm').style.display=tab==='register'?'block':'none';
+  clearMsgs();
+}
+function clearMsgs(){
+  ['loginMsg','regMsg'].forEach(id=>{const el=document.getElementById(id);el.className='msg-box';el.textContent='';});
+  document.querySelectorAll('.f-err').forEach(e=>e.classList.remove('show'));
+  document.querySelectorAll('.f-input,.f-select').forEach(e=>e.classList.remove('err'));
+}
+function showMsg(id,text,type){const el=document.getElementById(id);el.className='msg-box '+type;el.textContent=text;}
+
+function doLogin(){
+  clearMsgs();
+  const phone=document.getElementById('lPhone').value.trim();
+  const name=document.getElementById('lName').value.trim();
+  let v=true;
+  if(!/^\d{10}$/.test(phone)){document.getElementById('lPhone').classList.add('err');document.getElementById('lPhoneErr').classList.add('show');v=false;}
+  if(!name){document.getElementById('lName').classList.add('err');document.getElementById('lNameErr').classList.add('show');v=false;}
+  if(!v) return;
+  const farmer=findFarmer(phone,name);
+  if(!farmer){showMsg('loginMsg','❌ No account found. Check your name & phone or register first.','err');return;}
+  currentFarmer=farmer; S.set('session',farmer); launchApp(farmer);
+}
+
+function doRegister(){
+  clearMsgs();
+  const name=document.getElementById('rName').value.trim();
+  const phone=document.getElementById('rPhone').value.trim();
+  const state=document.getElementById('rState').value;
+  const crop=document.getElementById('rCrop').value;
+  let v=true;
+  if(name.length<2){document.getElementById('rName').classList.add('err');document.getElementById('rNameErr').classList.add('show');v=false;}
+  if(!/^\d{10}$/.test(phone)){document.getElementById('rPhone').classList.add('err');document.getElementById('rPhoneErr').classList.add('show');v=false;}
+  if(!state){document.getElementById('rState').classList.add('err');document.getElementById('rStateErr').classList.add('show');v=false;}
+  if(!v) return;
+  const res=registerFarmer({name,phone,state,crop:crop||'General'});
+  if(!res.ok){showMsg('regMsg','⚠️ '+res.msg,'err');return;}
+  showMsg('regMsg','✅ Account created! Logging you in...','ok');
+  setTimeout(()=>{currentFarmer=res.farmer;S.set('session',res.farmer);launchApp(res.farmer);},1200);
+}
+
+function doLogout(){
+  S.del('session'); currentFarmer=null; ALERTS=[];
+  if(priceChart){priceChart.destroy();priceChart=null;}
+  document.getElementById('appScreen').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('lPhone').value='';
+  document.getElementById('lName').value='';
+  clearMsgs(); switchTab('login');
+}
+
+// LAUNCH APP
+function launchApp(farmer){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('appScreen').style.display='block';
+  const stored=getFarmers().find(f=>f.id===farmer.id);
+  ALERTS=stored?.alerts||[];
+  const initials=farmer.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('hAvatar').textContent=initials;
+  document.getElementById('hName').textContent=farmer.name;
+  document.getElementById('hPhone').textContent='+91 '+farmer.phone;
+  document.getElementById('wbAvatar').textContent=initials;
+  document.getElementById('wbName').textContent='Welcome, '+farmer.name+' 👋';
+  document.getElementById('wbMeta').textContent='📍 '+farmer.state+' · 🌱 '+(farmer.crop||'General')+' · 📱 '+farmer.phone;
+  document.getElementById('wbJoined').textContent='Member since '+farmer.joinedAt;
+  initApp();
+}
+
+// CROP DATA
+const DEMO=[
+  {name:'Wheat',cat:'grains',price:2150,chg:+1.2,vol:'12,400'},
+  {name:'Rice',cat:'grains',price:3480,chg:-0.8,vol:'9,200'},
+  {name:'Maize',cat:'grains',price:1860,chg:+2.1,vol:'7,800'},
+  {name:'Barley',cat:'grains',price:1540,chg:+0.4,vol:'4,100'},
+  {name:'Tomato',cat:'vegetables',price:2340,chg:+8.4,vol:'5,100'},
+  {name:'Onion',cat:'vegetables',price:1720,chg:-3.2,vol:'8,900'},
+  {name:'Potato',cat:'vegetables',price:1290,chg:+0.5,vol:'11,200'},
+  {name:'Brinjal',cat:'vegetables',price:1480,chg:-1.1,vol:'3,400'},
+  {name:'Chili',cat:'spices',price:4860,chg:+4.1,vol:'2,300'},
+  {name:'Turmeric',cat:'spices',price:7240,chg:+2.8,vol:'1,900'},
+  {name:'Ginger',cat:'spices',price:5620,chg:-0.6,vol:'1,600'},
+  {name:'Chickpea',cat:'pulses',price:5240,chg:-1.4,vol:'3,600'},
+  {name:'Lentil',cat:'pulses',price:6180,chg:+0.9,vol:'2,900'},
+  {name:'Soybean',cat:'pulses',price:3920,chg:+1.7,vol:'4,400'},
+  {name:'Moong',cat:'pulses',price:7820,chg:+3.2,vol:'2,100'},
+];
+const REGIONS=['Hyderabad','Pune','Delhi','Chennai','Kolkata','Mumbai','Bengaluru','Lucknow'];
+
+let crops=[];
+let HISTORY=S.get('history')||{};
+let chartCrop='';let chartPeriod=30;let priceChart=null;let regionCrop='';let cropFilter='all';
+
+function initHistory(){
+  DEMO.forEach(c=>{if(!HISTORY[c.name]){let v=c.price;HISTORY[c.name]=Array.from({length:90},()=>{v=Math.max(500,Math.round(v+(Math.random()-0.49)*80));return v;});}});
+  S.set('history',HISTORY);
+}
+function initApp(){
+  initHistory(); crops=DEMO.map(c=>({...c}));
+  chartCrop=crops[0].name; regionCrop=crops[0].name;
+  render(); buildChartBtns(); buildRegionTabs(); renderRegion();
+  renderAlerts(); updateStats(); buildTicker(); renderChart();
+  populateAlertCropSelect();
+  document.getElementById('lastUpd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+// CLOCK
+setInterval(()=>{const el=document.getElementById('clock');if(el)el.textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);
+
+// TICKER
+function buildTicker(){
+  const arr=[...crops,...crops];
+  document.getElementById('ticker').innerHTML=arr.map(c=>`<div class="t-item"><span class="t-name">${c.name}</span><span style="color:var(--text2)">₹${c.price.toLocaleString()}</span><span class="${c.chg>=0?'t-up':'t-dn'}">${c.chg>=0?'▲':'▼'}${Math.abs(c.chg)}%</span></div>`).join('');
+}
+
+// TABLE
+function setFilter(f,btn){cropFilter=f;document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');render();}
+function render(){
+  const list=cropFilter==='all'?crops:crops.filter(c=>c.cat===cropFilter);
+  const tbody=document.getElementById('cropTbody');
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text3);font-family:var(--mono);font-size:12px">No crops in this category</td></tr>`;return;}
+  tbody.innerHTML=list.map(c=>{
+    const u=c.chg>0,d=c.chg<0;
+    const spark=makeSpark((HISTORY[c.name]||[]).slice(-7),u||!d);
+    const al=ALERTS.some(a=>a.crop===c.name);
+    return `<tr onclick="selectCrop('${c.name}')"><td><div class="cn">${c.name}</div><div class="cs">${c.cat}</div></td><td>₹${c.price.toLocaleString()}</td><td><span class="badge ${u?'b-up':d?'b-dn':'b-fl'}">${u?'↑':d?'↓':'—'} ${Math.abs(c.chg)}%</span></td><td>${spark}</td><td style="color:var(--text2)">${c.vol}</td><td><button class="bell-btn ${al?'on':''}" onclick="quickAlert(event,'${c.name}')">🔔</button></td></tr>`;
+  }).join('');
+}
+function makeSpark(data,up){
+  if(!data||!data.length)return'';
+  const w=52,h=20,mn=Math.min(...data),mx=Math.max(...data),rng=mx-mn||1;
+  const pts=data.map((v,i)=>`${(i/(data.length-1))*w},${h-((v-mn)/rng)*h}`).join(' ');
+  const col=up?'#16c784':'#ea3943';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function selectCrop(name){chartCrop=name;buildChartBtns();renderChart();}
+
+// CHART
+function buildChartBtns(){
+  document.getElementById('chartCrops').innerHTML=crops.slice(0,6).map(c=>`<button class="cc-btn ${c.name===chartCrop?'on':''}" onclick="selectCrop('${c.name}')">${c.name}</button>`).join('');
+  document.getElementById('chartCropName').textContent=chartCrop;
+}
+function setPeriod(d,btn){chartPeriod=d;document.querySelectorAll('.cp-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderChart();}
+function renderChart(){
+  const data=(HISTORY[chartCrop]||[]).slice(-chartPeriod);
+  const crop=crops.find(c=>c.name===chartCrop)||crops[0];
+  if(!crop||!data.length)return;
+  const col=crop.chg>=0?'#16c784':'#ea3943';
+  document.getElementById('chartPrice').textContent='₹'+(data[data.length-1]||crop.price).toLocaleString();
+  const pchg=((data[data.length-1]-data[0])/data[0]*100).toFixed(1);
+  const cel=document.getElementById('chartChg');
+  cel.textContent=(pchg>=0?'↑ +':'↓ ')+Math.abs(pchg)+'% over period';
+  cel.style.color=pchg>=0?'var(--green)':'var(--red)';
+  document.getElementById('chartCropName').textContent=chartCrop;
+  const labels=Array.from({length:data.length},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(data.length-1)+i);return d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});});
+  const ctx=document.getElementById('priceChart').getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,0,130);
+  grad.addColorStop(0,col+'28');grad.addColorStop(1,col+'00');
+  if(priceChart)priceChart.destroy();
+  priceChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:col,borderWidth:2,backgroundColor:grad,fill:true,tension:0.4,pointRadius:0,pointHoverRadius:4,pointHoverBackgroundColor:col}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#111820',borderColor:'#1c2a3a',borderWidth:1,titleColor:'#8a9ab0',bodyColor:'#dde6f0',callbacks:{label:c=>`₹${c.raw.toLocaleString()}/q`}}},scales:{x:{display:false},y:{grid:{color:'#111820'},ticks:{color:'#3d5068',font:{family:'DM Mono',size:10},callback:v=>'₹'+v.toLocaleString()},border:{display:false}}}}});
+}
+
+// ALERTS
+function populateAlertCropSelect(){const sel=document.getElementById('aC');sel.innerHTML='<option value="">Crop</option>'+crops.map(c=>`<option>${c.name}</option>`).join('');}
+function saveAlertsToFarmer(){const farmers=getFarmers();const idx=farmers.findIndex(f=>f.id===currentFarmer.id);if(idx>=0){farmers[idx].alerts=ALERTS;saveFarmers(farmers);}}
+function addAlert(){
+  const crop=document.getElementById('aC').value;
+  const cond=document.getElementById('aCond').value;
+  const price=parseInt(document.getElementById('aP').value);
+  const region=document.getElementById('aR').value;
+  if(!crop||!price){toast('⚠️','Fill crop and target price','warn');return;}
+  ALERTS.push({id:Date.now(),crop,cond,price,region,triggered:false});
+  saveAlertsToFarmer();
+  document.getElementById('aP').value='';
+  updateStats();renderAlerts();render();
+  toast('🔔',`Alert: ${crop} ${cond} ₹${price.toLocaleString()}`,'');
+}
+function quickAlert(e,name){
+  e.stopPropagation();
+  const idx=ALERTS.findIndex(a=>a.crop===name);
+  if(idx>=0){ALERTS.splice(idx,1);}
+  else{const c=crops.find(x=>x.name===name);ALERTS.push({id:Date.now(),crop:name,cond:'above',price:Math.round(c.price*1.05),region:'All Regions',triggered:false});toast('🔔',`Quick alert: ${name}`,'');}
+  saveAlertsToFarmer();updateStats();renderAlerts();render();
+}
+function delAlert(id){ALERTS=ALERTS.filter(a=>a.id!==id);saveAlertsToFarmer();updateStats();renderAlerts();render();}
+function renderAlerts(){
+  const el=document.getElementById('aList');
+  if(!ALERTS.length){el.innerHTML='<div class="empty-msg">No alerts set yet.</div>';return;}
+  el.innerHTML=ALERTS.map(a=>`<div class="a-item"><div class="a-left"><div class="a-dot" style="background:${a.triggered?'var(--red)':'var(--yellow)'}"></div><div><div class="a-crop">${a.crop} ${a.triggered?'🚨':''}</div><div class="a-cond">${a.cond.toUpperCase()} ₹${a.price.toLocaleString()} · ${a.region}</div></div></div><button class="a-del" onclick="delAlert(${a.id})">×</button></div>`).join('');
+}
+function checkAlerts(){
+  let t=0;
+  ALERTS.forEach(a=>{
+    const c=crops.find(x=>x.name===a.crop);if(!c)return;
+    if(a.cond==='above'&&c.price>=a.price){t++;if(!a.triggered){a.triggered=true;toast('🚨',`${c.name} ↑ ₹${c.price.toLocaleString()} — alert triggered!`,'warn');}}
+    if(a.cond==='below'&&c.price<=a.price){t++;if(!a.triggered){a.triggered=true;toast('📉',`${c.name} ↓ ₹${c.price.toLocaleString()} — dropped below alert!`,'err');}}
+  });
+  saveAlertsToFarmer();
+  document.getElementById('sTriggered').textContent=`⚡ ${t} triggered`;
+  document.getElementById('alertBadge').textContent=t?`🚨 ${t} triggered`:'';
+}
+
+// REGION
+function buildRegionTabs(){
+  document.getElementById('regionTabs').innerHTML=crops.slice(0,4).map(c=>`<button class="tab ${c.name===regionCrop?'on':''}" onclick="setRegionCrop('${c.name}',this)">${c.name}</button>`).join('');
+  document.getElementById('regionLabel').textContent=`— ${regionCrop}`;
+}
+function setRegionCrop(name,btn){regionCrop=name;document.querySelectorAll('#regionTabs .tab').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');document.getElementById('regionLabel').textContent=`— ${name}`;renderRegion();}
+function renderRegion(){
+  const base=crops.find(c=>c.name===regionCrop)||crops[0];if(!base)return;
+  const rp=REGIONS.map(r=>({name:r,price:Math.round(base.price+(Math.random()-0.5)*base.price*0.12+Math.round(Math.random()*200-100))}));
+  const mn=Math.min(...rp.map(p=>p.price)),mx=Math.max(...rp.map(p=>p.price));
+  document.getElementById('regionBody').innerHTML=rp.map(r=>{
+    const d=((r.price-base.price)/base.price*100).toFixed(1);
+    const u=d>=0;
+    const bar=((r.price-mn)/(mx-mn||1)*100).toFixed(0);
+    return `<div class="r-item"><div class="r-name">${r.name}</div><div class="r-price">₹${r.price.toLocaleString()}</div><div class="r-chg" style="color:${u?'var(--green)':'var(--red)'}">${u?'↑':'↓'} ${Math.abs(d)}%</div><div class="r-bar-wrap"><div class="r-bar" style="width:${bar}%"></div></div></div>`;
+  }).join('');
+}
+
+// STATS
+function updateStats(){
+  document.getElementById('sAlerts').textContent=ALERTS.length;
+  const avg=(crops.reduce((a,b)=>a+b.chg,0)/crops.length).toFixed(1);
+  const ae=document.getElementById('sAvg');ae.textContent=(avg>=0?'+':'')+avg+'%';ae.style.color=avg>=0?'var(--green)':'var(--red)';
+  const g=crops.reduce((a,b)=>b.chg>a.chg?b:a,crops[0]);
+  document.getElementById('sGainer').textContent=g.name;
+  document.getElementById('sGainerVal').textContent=`+${g.chg}% · ₹${g.price.toLocaleString()}`;
+}
+
+// SIMULATE
+function simulate(){
+  crops.forEach(c=>{
+    c.price=Math.max(500,Math.round(c.price+(Math.random()-0.497)*c.price*0.007));
+    c.chg=parseFloat((c.chg+(Math.random()-0.5)*0.15).toFixed(1));
+    if(!HISTORY[c.name])HISTORY[c.name]=[];
+    HISTORY[c.name].push(c.price);
+    if(HISTORY[c.name].length>90)HISTORY[c.name].shift();
+  });
+  S.set('history',HISTORY);
+}
+
+let tick2=0;
+setInterval(()=>{
+  if(!currentFarmer)return;
+  tick2++;simulate();render();buildTicker();checkAlerts();updateStats();
+  if(tick2%3===0)renderChart();
+  if(tick2%6===0)renderRegion();
+  document.getElementById('lastUpd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+},5000);
+
+// TOAST
+function toast(icon,msg,type=''){
+  const wrap=document.getElementById('toasts');
+  const el=document.createElement('div');
+  el.className='toast'+(type?' '+type:'');
+  el.innerHTML=`<span>${icon}</span><span style="flex:1">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.style.animation='toastOut 0.3s ease forwards';setTimeout(()=>el.remove(),300);},5000);
+}
+
+// NAV
+document.querySelectorAll('nav a').forEach(a=>{a.addEventListener('click',function(){document.querySelectorAll('nav a').forEach(x=>x.classList.remove('on'));this.classList.add('on');});});
+
+// BOOT
+if(currentFarmer){launchApp(currentFarmer);}
+else{document.getElementById('authScreen').style.display='flex';}
+</script>
+</body>
+</html>
